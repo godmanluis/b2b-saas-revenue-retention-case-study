@@ -1,0 +1,89 @@
+name: Validate SaaS Data & SQL Analytics
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install DuckDB for SQL validation
+        run: pip install duckdb
+
+      - name: Run generate_saas_data.py and verify CSV outputs
+        run: |
+          python generate_saas_data.py
+          test -f data/dim_customers.csv
+          test -f data/fact_subscriptions.csv
+          echo "CSV datasets generated successfully!"
+
+      - name: Execute and validate sql/revenue_retention.sql in DuckDB
+        run: |
+          python - <<'PY'
+          import duckdb
+
+          con = duckdb.connect(":memory:")
+
+          con.execute("""
+              CREATE TABLE dim_customers AS
+              SELECT
+                  customer_id::INTEGER AS customer_id,
+                  account_name::VARCHAR AS account_name,
+                  region::VARCHAR AS region,
+                  signup_date::DATE AS signup_date
+              FROM read_csv_auto('data/dim_customers.csv');
+          """)
+
+          con.execute("""
+              CREATE TABLE fact_subscriptions AS
+              SELECT
+                  subscription_id::INTEGER AS subscription_id,
+                  customer_id::INTEGER AS customer_id,
+                  billing_month::DATE AS billing_month,
+                  plan_tier::VARCHAR AS plan_tier,
+                  mrr_usd::DOUBLE AS mrr_usd,
+                  status::VARCHAR AS status
+              FROM read_csv_auto('data/fact_subscriptions.csv');
+          """)
+
+          with open("sql/revenue_retention.sql", encoding="utf-8") as sql_file:
+              sql_script = sql_file.read()
+
+          statements = [stmt.strip() for stmt in sql_script.split(";") if stmt.strip()]
+          assert len(statements) == 2, f"Expected 2 SQL queries, found {len(statements)}"
+
+          mrr_result = con.execute(statements[0])
+          mrr_columns = [column[0] for column in mrr_result.description]
+          mrr_rows = mrr_result.fetchall()
+          assert mrr_rows, "MRR & NDR query returned 0 rows."
+          total_mrr_index = mrr_columns.index("total_mrr")
+          assert all(row[total_mrr_index] >= 0 for row in mrr_rows), (
+              "Negative MRR detected."
+          )
+          print(
+              f"Query 1 (MRR & NDR) passed! Rows: {len(mrr_rows)}, "
+              f"Latest MRR: ${mrr_rows[-1][total_mrr_index]:,.0f}"
+          )
+
+          cohort_result = con.execute(statements[1])
+          cohort_columns = [column[0] for column in cohort_result.description]
+          cohort_rows = cohort_result.fetchall()
+          assert cohort_rows, "Cohort retention query returned 0 rows."
+          active_accounts_index = cohort_columns.index("active_accounts")
+          assert all(row[active_accounts_index] > 0 for row in cohort_rows), (
+              "Cohort active_accounts must be positive."
+          )
+          print(f"Query 2 (Cohort Retention) passed! Rows: {len(cohort_rows)}")
+          PY
