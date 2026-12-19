@@ -63,6 +63,8 @@ Add the calculated columns (`Signup Cohort Month`, `Signup Cohort Date`, `Months
 
 The browser dashboard is designed on a 1280 × 720 canvas. Its slicers filter the KPI cards, monthly revenue trend, regional comparison, cohort retention matrix, and account movement table. The dashboard data JSON is regenerated alongside the CSV outputs.
 
+**Live deployment:** [Open the dashboard on Vercel](https://b2b-saas-revenue-retention-case-study-lw913hpi5-godmanluis.vercel.app/).
+
 ## Power BI Model & Report Setup
 
 1. Create `dim_calendar` and mark it as the model's date table:
