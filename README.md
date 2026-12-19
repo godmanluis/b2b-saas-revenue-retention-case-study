@@ -57,13 +57,13 @@ Add the calculated columns (`Signup Cohort Month`, `Signup Cohort Date`, `Months
 | **Bottom Left (65%)** | Matrix (Heatmap) | Rows: `Signup Cohort Month` \| Columns: `Months Since Signup` \| Values: `[Cohort Retention %]` | Visualizes customer survival decay across acquisition cohorts (`0–12+` months). |
 | **Bottom Right (35%)** | Table Visual | `account_name`, `region`, `plan_tier`, `[Prior Month MRR]`, `status` | Drills down into individual `"Churned"` or `"Upgraded"` accounts. |
 
-> 💡 **Tip for Portfolio Screenshots:** Once you build the report and save your `.pbix` file, export a high-resolution screenshot (`File → Export → PDF` or screen capture) to `assets/dashboard-preview.png` and embed it here in the README.
+> 💡 **Preview image:** `assets/dashboard-preview.png` shows the browser dashboard. The Power BI setup above documents how to recreate the report in Power BI Desktop; no `.pbix` file is included.
 
 ## Executive Dashboard
 
 The browser dashboard is designed on a 1280 × 720 canvas. Its slicers filter the KPI cards, monthly revenue trend, regional comparison, cohort retention matrix, and account movement table. The dashboard data JSON is regenerated alongside the CSV outputs.
 
-**Live deployment:** [Open the dashboard on Vercel](https://b2b-saas-revenue-retention-case-stu.vercel.app/).
+**Live browser dashboard:** [Open the dashboard on Vercel](https://b2b-saas-revenue-retention-case-stu.vercel.app/). Vercel serves the static HTML and generated JSON data; the Power BI Desktop report is a separate, optional recreation using the included DAX and theme files.
 
 ## Power BI Model & Report Setup
 
