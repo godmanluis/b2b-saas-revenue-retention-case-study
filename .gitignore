@@ -1,0 +1,23 @@
+# Generated datasets (reproduced via python generate_saas_data.py)
+data/*.csv
+data/*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Power BI temporary / backup files
+*.pbix.bak
+~$*.pbix
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
