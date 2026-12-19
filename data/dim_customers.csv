@@ -1,0 +1,201 @@
+customer_id,account_name,region,signup_date
+1,Account_001,North America,2025-04-25
+2,Account_002,Europe,2025-04-06
+3,Account_003,North America,2026-04-16
+4,Account_004,LATAM,2025-08-22
+5,Account_005,LATAM,2025-08-13
+6,Account_006,APAC,2025-11-20
+7,Account_007,LATAM,2026-02-13
+8,Account_008,Europe,2025-04-23
+9,Account_009,LATAM,2025-04-28
+10,Account_010,Europe,2025-09-27
+11,Account_011,Europe,2025-11-11
+12,Account_012,Europe,2025-08-05
+13,Account_013,Europe,2025-08-24
+14,Account_014,North America,2025-12-05
+15,Account_015,APAC,2026-02-25
+16,Account_016,LATAM,2025-07-07
+17,Account_017,Europe,2025-04-06
+18,Account_018,North America,2025-02-28
+19,Account_019,APAC,2025-11-04
+20,Account_020,North America,2025-11-06
+21,Account_021,APAC,2026-06-02
+22,Account_022,Europe,2025-12-08
+23,Account_023,Europe,2025-03-19
+24,Account_024,North America,2026-02-27
+25,Account_025,Europe,2026-04-27
+26,Account_026,LATAM,2025-03-13
+27,Account_027,Europe,2025-09-25
+28,Account_028,LATAM,2026-03-21
+29,Account_029,LATAM,2025-07-21
+30,Account_030,North America,2026-02-20
+31,Account_031,LATAM,2025-03-28
+32,Account_032,APAC,2025-09-08
+33,Account_033,APAC,2026-06-15
+34,Account_034,APAC,2025-11-21
+35,Account_035,APAC,2025-10-09
+36,Account_036,APAC,2025-01-21
+37,Account_037,APAC,2025-03-27
+38,Account_038,LATAM,2025-02-23
+39,Account_039,Europe,2025-02-01
+40,Account_040,Europe,2025-06-06
+41,Account_041,APAC,2025-11-16
+42,Account_042,North America,2026-01-15
+43,Account_043,APAC,2025-10-04
+44,Account_044,LATAM,2025-12-30
+45,Account_045,North America,2025-07-15
+46,Account_046,Europe,2025-10-29
+47,Account_047,Europe,2025-07-09
+48,Account_048,LATAM,2025-05-10
+49,Account_049,APAC,2025-10-19
+50,Account_050,Europe,2026-03-03
+51,Account_051,Europe,2025-08-01
+52,Account_052,LATAM,2025-10-23
+53,Account_053,LATAM,2025-11-11
+54,Account_054,North America,2025-08-23
+55,Account_055,APAC,2025-06-29
+56,Account_056,LATAM,2025-04-01
+57,Account_057,APAC,2026-04-19
+58,Account_058,North America,2026-05-12
+59,Account_059,North America,2026-02-22
+60,Account_060,Europe,2026-04-29
+61,Account_061,LATAM,2025-12-15
+62,Account_062,Europe,2025-07-13
+63,Account_063,APAC,2026-04-30
+64,Account_064,LATAM,2026-05-30
+65,Account_065,North America,2025-06-08
+66,Account_066,Europe,2025-03-12
+67,Account_067,LATAM,2025-02-27
+68,Account_068,APAC,2025-11-03
+69,Account_069,LATAM,2026-02-10
+70,Account_070,Europe,2025-08-13
+71,Account_071,LATAM,2026-01-10
+72,Account_072,LATAM,2026-02-11
+73,Account_073,North America,2026-04-28
+74,Account_074,Europe,2025-04-30
+75,Account_075,North America,2026-05-20
+76,Account_076,APAC,2025-06-08
+77,Account_077,Europe,2025-04-04
+78,Account_078,Europe,2025-12-08
+79,Account_079,LATAM,2025-05-14
+80,Account_080,North America,2025-09-29
+81,Account_081,APAC,2026-05-06
+82,Account_082,APAC,2025-11-29
+83,Account_083,APAC,2026-04-10
+84,Account_084,APAC,2025-04-06
+85,Account_085,North America,2026-01-12
+86,Account_086,North America,2025-10-01
+87,Account_087,APAC,2025-05-27
+88,Account_088,LATAM,2025-03-25
+89,Account_089,Europe,2026-03-17
+90,Account_090,LATAM,2025-03-21
+91,Account_091,Europe,2025-11-29
+92,Account_092,North America,2026-06-07
+93,Account_093,Europe,2025-04-16
+94,Account_094,LATAM,2025-02-27
+95,Account_095,North America,2025-12-18
+96,Account_096,North America,2025-12-09
+97,Account_097,Europe,2026-02-06
+98,Account_098,LATAM,2026-03-10
+99,Account_099,North America,2026-06-04
+100,Account_100,APAC,2025-06-19
+101,Account_101,Europe,2026-03-05
+102,Account_102,North America,2025-10-19
+103,Account_103,APAC,2025-02-24
+104,Account_104,LATAM,2025-04-12
+105,Account_105,North America,2025-03-23
+106,Account_106,APAC,2026-03-06
+107,Account_107,Europe,2025-12-28
+108,Account_108,North America,2026-04-27
+109,Account_109,LATAM,2025-03-11
+110,Account_110,North America,2025-07-26
+111,Account_111,LATAM,2025-07-15
+112,Account_112,LATAM,2025-07-04
+113,Account_113,APAC,2025-12-28
+114,Account_114,Europe,2025-03-10
+115,Account_115,APAC,2025-10-20
+116,Account_116,LATAM,2025-06-28
+117,Account_117,APAC,2026-01-13
+118,Account_118,APAC,2025-03-17
+119,Account_119,Europe,2025-10-09
+120,Account_120,North America,2025-01-30
+121,Account_121,APAC,2025-12-20
+122,Account_122,LATAM,2025-06-13
+123,Account_123,APAC,2025-10-16
+124,Account_124,APAC,2025-04-21
+125,Account_125,Europe,2025-02-22
+126,Account_126,Europe,2025-02-09
+127,Account_127,North America,2025-12-06
+128,Account_128,LATAM,2026-05-01
+129,Account_129,Europe,2026-01-25
+130,Account_130,Europe,2025-03-05
+131,Account_131,LATAM,2026-05-16
+132,Account_132,LATAM,2026-02-09
+133,Account_133,Europe,2025-10-06
+134,Account_134,APAC,2026-05-03
+135,Account_135,Europe,2025-02-08
+136,Account_136,APAC,2026-02-11
+137,Account_137,North America,2025-11-02
+138,Account_138,LATAM,2025-01-15
+139,Account_139,Europe,2026-01-04
+140,Account_140,Europe,2025-08-13
+141,Account_141,North America,2025-04-25
+142,Account_142,North America,2025-09-18
+143,Account_143,North America,2025-12-19
+144,Account_144,APAC,2026-04-05
+145,Account_145,North America,2025-08-17
+146,Account_146,North America,2026-03-06
+147,Account_147,Europe,2026-03-26
+148,Account_148,Europe,2025-11-25
+149,Account_149,LATAM,2026-01-26
+150,Account_150,Europe,2026-03-03
+151,Account_151,North America,2025-02-10
+152,Account_152,North America,2025-07-14
+153,Account_153,Europe,2025-11-24
+154,Account_154,LATAM,2025-12-12
+155,Account_155,North America,2026-06-21
+156,Account_156,APAC,2025-01-07
+157,Account_157,North America,2026-02-26
+158,Account_158,Europe,2025-09-04
+159,Account_159,APAC,2026-02-20
+160,Account_160,Europe,2025-02-13
+161,Account_161,LATAM,2025-03-18
+162,Account_162,North America,2025-11-19
+163,Account_163,LATAM,2025-03-22
+164,Account_164,APAC,2025-10-07
+165,Account_165,LATAM,2025-11-21
+166,Account_166,APAC,2025-11-12
+167,Account_167,North America,2025-12-29
+168,Account_168,APAC,2026-02-28
+169,Account_169,APAC,2025-06-21
+170,Account_170,LATAM,2026-02-10
+171,Account_171,LATAM,2026-05-06
+172,Account_172,APAC,2025-10-15
+173,Account_173,Europe,2026-04-18
+174,Account_174,APAC,2025-06-07
+175,Account_175,APAC,2025-02-15
+176,Account_176,APAC,2025-12-18
+177,Account_177,North America,2025-04-28
+178,Account_178,APAC,2025-07-22
+179,Account_179,LATAM,2025-04-27
+180,Account_180,Europe,2025-06-27
+181,Account_181,Europe,2025-05-20
+182,Account_182,LATAM,2025-08-14
+183,Account_183,North America,2026-03-12
+184,Account_184,LATAM,2025-09-27
+185,Account_185,Europe,2025-10-15
+186,Account_186,Europe,2025-09-13
+187,Account_187,LATAM,2026-05-15
+188,Account_188,Europe,2026-02-12
+189,Account_189,North America,2025-02-17
+190,Account_190,APAC,2025-06-11
+191,Account_191,North America,2025-04-04
+192,Account_192,North America,2025-12-18
+193,Account_193,North America,2025-05-27
+194,Account_194,APAC,2025-06-18
+195,Account_195,North America,2025-10-19
+196,Account_196,LATAM,2025-01-13
+197,Account_197,North America,2025-03-11
+198,Account_198,APAC,2025-03-03
+199,Account_199,Europe,2025-03-01
+200,Account_200,LATAM,2026-03-16

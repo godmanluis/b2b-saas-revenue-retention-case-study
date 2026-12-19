@@ -1,0 +1,49 @@
+// ============================================================================
+// Executive SaaS KPIs for Power BI Semantic Model
+// ============================================================================
+
+Total MRR =
+SUM('fact_subscriptions'[mrr_usd])
+
+ARR =
+[Total MRR] * 12
+
+Prior Month MRR =
+CALCULATE(
+    [Total MRR],
+    DATEADD('dim_calendar'[Date], -1, MONTH)
+)
+
+MoM MRR Growth % =
+DIVIDE([Total MRR] - [Prior Month MRR], [Prior Month MRR], 0)
+
+Active Customers =
+CALCULATE(
+    DISTINCTCOUNT('fact_subscriptions'[customer_id]),
+    'fact_subscriptions'[mrr_usd] > 0
+)
+
+Churned Customers =
+CALCULATE(
+    DISTINCTCOUNT('fact_subscriptions'[customer_id]),
+    'fact_subscriptions'[status] = "Churned"
+)
+
+Logo Churn Rate % =
+VAR PriorActive =
+    CALCULATE(
+        [Active Customers],
+        DATEADD('dim_calendar'[Date], -1, MONTH)
+    )
+RETURN
+DIVIDE([Churned Customers], PriorActive, 0)
+
+Net Dollar Retention (NDR) % =
+VAR ExistingCohortCurrentMRR =
+    SUMX(
+        VALUES('fact_subscriptions'[customer_id]),
+        VAR PrevMRR = CALCULATE([Total MRR], DATEADD('dim_calendar'[Date], -1, MONTH))
+        RETURN IF(PrevMRR > 0, [Total MRR], 0)
+    )
+RETURN
+DIVIDE(ExistingCohortCurrentMRR, [Prior Month MRR], 1)
