@@ -20,6 +20,38 @@ Executive leadership needed visibility into whether revenue growth was driven by
 3. Connect Power BI Desktop to the tables, configure the model below, and add the DAX from `powerbi/dax_measures.dax` to the indicated tables.
 4. Run `python -m http.server 8000`, then open `http://localhost:8000/dashboard.html` to explore the interactive executive dashboard.
 
+## 📊 Power BI Executive Dashboard Setup
+
+This repository includes both the **semantic layer (`powerbi/dax_measures.dax`)** and a **custom JSON theme (`powerbi/saas-executive-theme.json`)** so you can recreate the `16:9` (`1280 × 720 px`) executive dashboard in Power BI Desktop in minutes.
+
+### 1. Apply the Custom Executive Theme
+
+1. Open **Power BI Desktop** and load `data/dim_customers.csv` and `data/fact_subscriptions.csv`.
+2. Go to **View → Themes (dropdown) → Browse for themes**.
+3. Select **`powerbi/saas-executive-theme.json`** to automatically configure the corporate color palette (`#1E3A8A` Navy, `#3B82F6` Royal Blue, `#10B981` Emerald, `#EF4444` Coral Red), `Segoe UI` typography, and `8px` rounded card borders.
+
+### 2. Configure the Star Schema
+
+Create a calendar table (`dim_calendar = CALENDAR(DATE(2025,1,1), DATE(2026,12,31))`), mark it as the official Date Table, and configure two active **1-to-Many** relationships:
+
+- `'dim_calendar'[Date]` ➔ `'fact_subscriptions'[billing_month]`
+- `'dim_customers'[customer_id]` ➔ `'fact_subscriptions'[customer_id]`
+
+### 3. Dashboard Layout & DAX Measure Mapping
+
+Add the calculated columns (`Signup Cohort Month`, `Signup Cohort Date`, `Months Since Signup`) to their respective tables and paste the measures from **`powerbi/dax_measures.dax`** into a dedicated `_Measures` table:
+
+| Dashboard Zone | Visual Type | Key Fields & DAX Measures | Business Purpose |
+| :--- | :--- | :--- | :--- |
+| **Top Header** | Horizontal Slicers | `'dim_customers'[region]`, `'fact_subscriptions'[plan_tier]`, `'dim_calendar'[Year]` | Interactive slice-and-dice filtering across segments and time periods. |
+| **KPI Row (5 Cards)** | New Card Visual | `[Total MRR]`, `[ARR]`, `[Active Customers]`, `[Net Dollar Retention (NDR) %]`, `[Logo Churn Rate %]` | Instant executive health check with `[MoM MRR Growth %]` callouts. |
+| **Middle Left (60%)** | Line & Stacked Column | X: `Month-Year` \| Columns: `[Total MRR]` by `plan_tier` \| Line: `[MoM MRR Growth %]` | Tracks recurring revenue expansion and Starter-to-Enterprise mix shift. |
+| **Middle Right (40%)** | Clustered Bar Chart | Y: `'dim_customers'[region]` \| X: `[Total MRR]` \| Tooltips: `[NDR %]`, `[Logo Churn Rate %]` | Compares regional revenue contribution alongside unit economics. |
+| **Bottom Left (65%)** | Matrix (Heatmap) | Rows: `Signup Cohort Month` \| Columns: `Months Since Signup` \| Values: `[Cohort Retention %]` | Visualizes customer survival decay across acquisition cohorts (`0–12+` months). |
+| **Bottom Right (35%)** | Table Visual | `account_name`, `region`, `plan_tier`, `[Prior Month MRR]`, `status` | Drills down into individual `"Churned"` or `"Upgraded"` accounts. |
+
+> 💡 **Tip for Portfolio Screenshots:** Once you build the report and save your `.pbix` file, export a high-resolution screenshot (`File → Export → PDF` or screen capture) to `assets/dashboard-preview.png` and embed it here in the README.
+
 ## Executive Dashboard
 
 The browser dashboard is designed on a 1280 × 720 canvas. Its slicers filter the KPI cards, monthly revenue trend, regional comparison, cohort retention matrix, and account movement table. The dashboard data JSON is regenerated alongside the CSV outputs.
