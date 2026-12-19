@@ -47,3 +47,63 @@ VAR ExistingCohortCurrentMRR =
     )
 RETURN
 DIVIDE(ExistingCohortCurrentMRR, [Prior Month MRR], 1)
+
+// ============================================================================
+// Cohort Retention Matrix
+// Add the calculated columns to their indicated tables and measures to _Measures.
+// ============================================================================
+
+// Calculated column on dim_customers
+Signup Cohort Month =
+FORMAT('dim_customers'[signup_date], "YYYY-MM")
+
+// Calculated column on dim_customers
+Signup Cohort Date =
+DATE(
+    YEAR('dim_customers'[signup_date]),
+    MONTH('dim_customers'[signup_date]),
+    1
+)
+
+// Calculated column on fact_subscriptions
+Months Since Signup =
+DATEDIFF(
+    RELATED('dim_customers'[Signup Cohort Date]),
+    DATE(
+        YEAR('fact_subscriptions'[billing_month]),
+        MONTH('fact_subscriptions'[billing_month]),
+        1
+    ),
+    MONTH
+)
+
+// Measure on _Measures
+Initial Cohort Size =
+CALCULATE(
+    DISTINCTCOUNT('dim_customers'[customer_id]),
+    REMOVEFILTERS('fact_subscriptions'[Months Since Signup]),
+    REMOVEFILTERS('dim_calendar')
+)
+
+// Measure on _Measures
+Cohort Active Customers =
+CALCULATE(
+    DISTINCTCOUNT('fact_subscriptions'[customer_id]),
+    'fact_subscriptions'[mrr_usd] > 0
+)
+
+// Measure on _Measures; preserves observed zero-retention months but blanks future months.
+Cohort Observed Accounts =
+DISTINCTCOUNT('fact_subscriptions'[customer_id])
+
+// Measure on _Measures
+Cohort Retention % =
+VAR ObservedAccounts = [Cohort Observed Accounts]
+VAR ActiveInPeriod = COALESCE([Cohort Active Customers], 0)
+VAR StartingCohort = [Initial Cohort Size]
+RETURN
+IF(
+    ObservedAccounts > 0 && StartingCohort > 0,
+    DIVIDE(ActiveInPeriod, StartingCohort),
+    BLANK()
+)
