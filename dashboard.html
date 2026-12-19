@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive B2B SaaS executive dashboard for recurring revenue, retention, and churn.">
+  <link rel="icon" href="data:,">
+  <title>B2B SaaS Revenue & Retention Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: #e9eef5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --navy: #1e3a8a;
+      --blue: #3b82f6;
+      --sky: #93c5fd;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, select { font: inherit; }
+    .frame { width: min(100vw, 1280px); margin: 0 auto; }
+    .dashboard {
+      width: 1280px;
+      height: 720px;
+      transform-origin: top left;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 16px 12px;
+      background: #f8fafc;
+      display: grid;
+      grid-template-rows: 50px 100px 256px 256px;
+      row-gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      display: grid; place-items: center; width: 36px; height: 36px;
+      border-radius: 11px; background: #e0eafe; color: var(--navy);
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    h1 { margin: 0; font-size: 17px; line-height: 1.2; letter-spacing: -.35px; font-weight: 750; }
+    .subtitle { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .filters { display: flex; align-items: center; gap: 9px; }
+    .filter { display: grid; gap: 3px; }
+    .filter label { color: #64748b; font-size: 9px; font-weight: 700; letter-spacing: .55px; text-transform: uppercase; }
+    .filter select {
+      width: 142px; height: 29px; padding: 0 25px 0 9px;
+      border: 1px solid #dbe3ee; border-radius: 7px; color: #334155;
+      background: #fff; font-size: 10px; outline: none;
+    }
+    .filter.year select { width: 102px; }
+    .filter select:focus { border-color: #60a5fa; box-shadow: 0 0 0 2px #dbeafe; }
+
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .card, .panel {
+      background: #fff; border: 1px solid var(--border); border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .035);
+    }
+    .card { position: relative; padding: 12px 14px 10px; overflow: hidden; }
+    .card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: #cbd5e1; }
+    .card.accent-blue::before { background: var(--blue); }
+    .card.accent-green::before { background: var(--green); }
+    .card.accent-amber::before { background: var(--amber); }
+    .card.accent-red::before { background: var(--red); }
+    .card-label { color: #64748b; font-size: 9px; letter-spacing: .65px; font-weight: 750; text-transform: uppercase; }
+    .card-value { margin-top: 7px; font-size: 25px; line-height: 1; letter-spacing: -.8px; font-weight: 760; font-variant-numeric: tabular-nums; }
+    .card-detail { display: flex; gap: 5px; align-items: center; margin-top: 8px; color: #64748b; font-size: 9px; white-space: nowrap; }
+    .detail-value { font-weight: 750; color: #475569; }
+    .detail-value.positive { color: #059669; }
+    .detail-value.negative { color: #dc2626; }
+    .detail-value.warning { color: #d97706; }
+
+    .middle, .bottom { display: grid; gap: 12px; min-height: 0; }
+    .middle { grid-template-columns: 1.48fr 1fr; }
+    .bottom { grid-template-columns: 1.86fr 1fr; }
+    .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 12px 14px 10px; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .panel-title { margin: 0; color: #172554; font-size: 11px; line-height: 1.25; font-weight: 750; letter-spacing: -.1px; }
+    .panel-caption { margin-top: 3px; color: #94a3b8; font-size: 8px; }
+    .panel-meta { color: #64748b; font-size: 9px; white-space: nowrap; }
+    .legend { display: flex; align-items: center; gap: 9px; color: #64748b; font-size: 8px; }
+    .legend span { display: inline-flex; gap: 4px; align-items: center; }
+    .swatch { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+    .swatch.line { width: 11px; height: 2px; border-radius: 0; }
+    svg.chart { display: block; width: 100%; overflow: visible; }
+    #trendChart { height: 196px; margin-top: 5px; }
+    #regionChart { height: 202px; margin-top: 7px; }
+    .axis-label { fill: #94a3b8; font-size: 8px; font-family: inherit; }
+    .grid-line { stroke: #edf1f6; stroke-width: 1; }
+    .axis-line { stroke: #dbe3ee; stroke-width: 1; }
+    .bar-label { fill: #64748b; font-size: 9px; font-family: inherit; }
+    .value-label { fill: #475569; font-size: 8px; font-family: inherit; font-weight: 700; }
+    .trend-line { fill: none; stroke: var(--green); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .trend-dot { fill: #fff; stroke: var(--green); stroke-width: 1.5; }
+    .empty-note { fill: #94a3b8; font-size: 10px; font-family: inherit; }
+
+    .matrix-wrap, .movement-wrap { flex: 1; min-height: 0; overflow: auto; margin-top: 8px; scrollbar-color: #cbd5e1 transparent; scrollbar-width: thin; }
+    table { border-collapse: separate; border-spacing: 3px 3px; width: 100%; table-layout: fixed; }
+    th { position: sticky; top: 0; z-index: 1; background: #fff; color: #64748b; font-size: 8px; font-weight: 700; text-align: center; }
+    .matrix th:first-child { width: 76px; text-align: left; }
+    .matrix td { height: 20px; padding: 0; text-align: center; color: #334155; font-size: 8px; font-weight: 700; border-radius: 3px; font-variant-numeric: tabular-nums; }
+    .matrix td:first-child { width: 76px; text-align: left; padding-left: 4px; background: transparent !important; color: #475569; font-size: 8px; font-weight: 650; }
+    .matrix .na { background: #f1f5f9; color: #cbd5e1; }
+    .matrix-empty { color: #94a3b8; font-size: 10px; padding: 20px 4px; }
+    .movement { border-spacing: 0; }
+    .movement th { padding: 7px 5px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 8px; white-space: nowrap; }
+    .movement td { padding: 7px 5px; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .movement tr:last-child td { border-bottom: 0; }
+    .movement td.amount { text-align: right; font-variant-numeric: tabular-nums; }
+    .status { padding: 3px 5px; display: inline-block; border-radius: 5px; font-size: 7px; font-weight: 750; }
+    .status.churned { color: #b91c1c; background: #fee2e2; }
+    .status.upgraded { color: #047857; background: #d1fae5; }
+    .footer { position: absolute; right: 18px; bottom: 3px; color: #94a3b8; font-size: 7px; }
+    .loading, .error {
+      display: grid; place-items: center; width: 100%; height: 100vh;
+      color: #475569; font-size: 15px; background: #f8fafc;
+    }
+    .error { color: #b91c1c; }
+    @media (max-width: 700px) {
+      .frame { margin: 0; }
+      .dashboard { transform: scale(var(--scale, .5)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame" id="frame">
+    <main class="dashboard" id="dashboard" aria-label="B2B SaaS executive revenue dashboard">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 18V6m0 12h16M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6h3v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <h1>B2B SaaS Revenue &amp; Net Dollar Retention</h1>
+            <div class="subtitle">EXECUTIVE PERFORMANCE OVERVIEW <span aria-hidden="true">·</span> <span id="periodLabel">Loading data…</span></div>
+          </div>
+        </div>
+        <div class="filters" aria-label="Dashboard filters">
+          <div class="filter">
+            <label for="regionFilter">Region</label>
+            <select id="regionFilter"><option value="All">All regions</option></select>
+          </div>
+          <div class="filter">
+            <label for="planFilter">Plan tier</label>
+            <select id="planFilter"><option value="All">All plans</option></select>
+          </div>
+          <div class="filter year">
+            <label for="yearFilter">Year</label>
+            <select id="yearFilter"><option value="All">All years</option></select>
+          </div>
+        </div>
+      </header>
+
+      <section class="kpis" aria-label="Executive KPI summary">
+        <article class="card accent-blue">
+          <div class="card-label">Total MRR</div>
+          <div class="card-value" id="totalMrr">—</div>
+          <div class="card-detail"><span id="mrrGrowth" class="detail-value">—</span><span>month over month</span></div>
+        </article>
+        <article class="card">
+          <div class="card-label">Annual Run Rate</div>
+          <div class="card-value" id="arr">—</div>
+          <div class="card-detail"><span>Prior month MRR</span><span id="priorMrr" class="detail-value">—</span></div>
+        </article>
+        <article class="card">
+          <div class="card-label">Active Customers</div>
+          <div class="card-value" id="activeCustomers">—</div>
+          <div class="card-detail"><span>Churned this month</span><span id="churnedCustomers" class="detail-value">—</span></div>
+        </article>
+        <article class="card" id="ndrCard">
+          <div class="card-label">Net Dollar Retention</div>
+          <div class="card-value" id="ndr">—</div>
+          <div class="card-detail"><span>Target benchmark</span><span class="detail-value">100.0%</span></div>
+        </article>
+        <article class="card" id="churnCard">
+          <div class="card-label">Logo Churn Rate</div>
+          <div class="card-value" id="logoChurn">—</div>
+          <div class="card-detail"><span>Target ceiling</span><span class="detail-value">5.0%</span></div>
+        </article>
+      </section>
+
+      <section class="middle" aria-label="Revenue trend and regional performance">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2 class="panel-title">Monthly Recurring Revenue &amp; Growth</h2>
+              <div class="panel-caption">Revenue mix by plan with month-over-month growth rate</div>
+            </div>
+            <div class="legend" aria-label="Chart legend">
+              <span><i class="swatch" style="background:#93c5fd"></i>Starter</span>
+              <span><i class="swatch" style="background:#3b82f6"></i>Growth</span>
+              <span><i class="swatch" style="background:#1e3a8a"></i>Enterprise</span>
+              <span><i class="swatch line" style="background:#10b981"></i>Growth %</span>
+            </div>
+          </div>
+          <svg id="trendChart" class="chart" role="img" aria-label="Stacked monthly recurring revenue columns and growth line"></svg>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2 class="panel-title">Revenue by Region</h2>
+              <div class="panel-caption">MRR, customer count &amp; retention efficiency</div>
+            </div>
+            <div class="panel-meta" id="regionMeta"></div>
+          </div>
+          <svg id="regionChart" class="chart" role="img" aria-label="Monthly recurring revenue by region"></svg>
+        </article>
+      </section>
+
+      <section class="bottom" aria-label="Cohort retention and account movements">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2 class="panel-title">Customer Cohort Retention</h2>
+              <div class="panel-caption">Active accounts as a share of each signup-month cohort</div>
+            </div>
+            <div class="legend"><span><i class="swatch" style="background:#ef4444"></i>40%</span><span><i class="swatch" style="background:#facc15"></i>70%</span><span><i class="swatch" style="background:#10b981"></i>100%</span></div>
+          </div>
+          <div class="matrix-wrap" id="matrixWrap"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2 class="panel-title">Account Movements</h2>
+              <div class="panel-caption">Churned and upgraded accounts · <span id="movementMonth"></span></div>
+            </div>
+            <div class="panel-meta" id="movementCount"></div>
+          </div>
+          <div class="movement-wrap" id="movementWrap"></div>
+        </article>
+      </section>
+      <div class="footer">SOURCE: REPRODUCIBLE SYNTHETIC DATASET · MRR USD</div>
+    </main>
+  </div>
+  <script>
+    "use strict";
+
+    const COLORS = {
+      Starter: "#93c5fd",
+      Growth: "#3b82f6",
+      Enterprise: "#1e3a8a",
+      green: "#10b981",
+      red: "#ef4444",
+      amber: "#facc15"
+    };
+    const REGIONS = ["North America", "Europe", "LATAM", "APAC"];
+    const PLANS = ["Starter", "Growth", "Enterprise"];
+    const monthLabel = (month) => new Date(`${month}-01T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
+    const money = (value) => "$" + Math.round(value).toLocaleString("en-US");
+    const integer = (value) => Math.round(value).toLocaleString("en-US");
+    const percent = (value) => `${(value * 100).toFixed(1)}%`;
+    const monthBefore = (month) => {
+      const [year, value] = month.split("-").map(Number);
+      return new Date(Date.UTC(year, value - 2, 1)).toISOString().slice(0, 7);
+    };
+    const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function resizeDashboard() {
+      const frame = document.getElementById("frame");
+      const dashboard = document.getElementById("dashboard");
+      const scale = Math.min(frame.clientWidth / 1280, 1);
+      dashboard.style.transform = `scale(${scale})`;
+      frame.style.height = `${720 * scale}px`;
+    }
+    window.addEventListener("resize", resizeDashboard);
+
+    function fillFilters(data) {
+      const regions = [...new Set(data.customers.map((item) => item.region))].sort();
+      const plans = [...new Set(data.subscriptions.map((item) => item.plan_tier))];
+      const years = [...new Set(data.subscriptions.map((item) => item.billing_month.slice(0, 4)))].sort();
+      const append = (id, values, label) => {
+        const select = document.getElementById(id);
+        for (const value of values) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value === "All" ? label : value;
+          select.append(option);
+        }
+      };
+      append("regionFilter", regions, "All regions");
+      append("planFilter", plans, "All plans");
+      append("yearFilter", years, "All years");
+      for (const id of ["regionFilter", "planFilter", "yearFilter"]) {
+        document.getElementById(id).addEventListener("change", render);
+      }
+    }
+
+    function sum(rows) {
+      return rows.reduce((total, row) => total + row.mrr_usd, 0);
+    }
+
+    function activeCustomers(rows) {
+      return new Set(rows.filter((row) => row.mrr_usd > 0).map((row) => row.customer_id)).size;
+    }
+
+    function getState() {
+      const region = document.getElementById("regionFilter").value;
+      const plan = document.getElementById("planFilter").value;
+      const year = document.getElementById("yearFilter").value;
+      const customerById = new Map(window.dashboardData.customers.map((customer) => [customer.customer_id, customer]));
+      const allowedCustomers = new Set(
+        window.dashboardData.customers
+          .filter((customer) => region === "All" || customer.region === region)
+          .map((customer) => customer.customer_id)
+      );
+      const subscriptions = window.dashboardData.subscriptions
+        .filter((row) => allowedCustomers.has(row.customer_id) && (plan === "All" || row.plan_tier === plan))
+        .map((row) => ({ ...row, month: row.billing_month.slice(0, 7) }));
+      const months = [...new Set(window.dashboardData.subscriptions
+        .map((row) => row.billing_month.slice(0, 7))
+        .filter((month) => year === "All" || month.startsWith(`${year}-`)))].sort();
+      const currentMonth = months.at(-1);
+      return { region, plan, year, customerById, subscriptions, months, currentMonth };
+    }
+
+    function setCardValue(id, value, className = "") {
+      const node = document.getElementById(id);
+      node.textContent = value;
+      node.className = `detail-value ${className}`.trim();
+    }
+
+    function renderKpis(state) {
+      const currentMonth = state.currentMonth;
+      const priorMonth = monthBefore(currentMonth);
+      const current = state.subscriptions.filter((row) => row.month === currentMonth);
+      const prior = state.subscriptions.filter((row) => row.month === priorMonth);
+      const totalMrr = sum(current);
+      const priorMrr = sum(prior);
+      const growth = priorMrr ? (totalMrr - priorMrr) / priorMrr : 0;
+      const churnedRows = current.filter((row) => row.status === "Churned");
+      const churned = new Set(churnedRows.map((row) => row.customer_id)).size;
+      const priorActive = activeCustomers(prior);
+      const churnRate = priorActive ? churned / priorActive : 0;
+      const priorByCustomer = new Map(prior.map((row) => [row.customer_id, row.mrr_usd]));
+      const currentByCustomer = new Map(current.map((row) => [row.customer_id, row.mrr_usd]));
+      let existingCurrentMrr = 0;
+      for (const [customerId, priorValue] of priorByCustomer) {
+        if (priorValue > 0) existingCurrentMrr += currentByCustomer.get(customerId) || 0;
+      }
+      const ndr = priorMrr ? existingCurrentMrr / priorMrr : 1;
+
+      document.getElementById("totalMrr").textContent = money(totalMrr);
+      document.getElementById("arr").textContent = money(totalMrr * 12);
+      document.getElementById("activeCustomers").textContent = integer(activeCustomers(current));
+      document.getElementById("ndr").textContent = percent(ndr);
+      document.getElementById("logoChurn").textContent = percent(churnRate);
+      setCardValue("priorMrr", money(priorMrr));
+      setCardValue("churnedCustomers", integer(churned), churned ? "negative" : "");
+      setCardValue("mrrGrowth", `${growth >= 0 ? "↑ " : "↓ "}${percent(Math.abs(growth))}`, growth > 0 ? "positive" : growth < 0 ? "negative" : "");
+
+      const ndrCard = document.getElementById("ndrCard");
+      ndrCard.className = `card ${ndr >= 1 ? "accent-green" : ndr >= .95 ? "accent-amber" : "accent-red"}`;
+      document.getElementById("ndr").style.color = ndr >= 1 ? "#059669" : ndr >= .95 ? "#d97706" : "#dc2626";
+      const churnCard = document.getElementById("churnCard");
+      churnCard.className = `card ${churnRate <= .05 ? "accent-green" : "accent-red"}`;
+      document.getElementById("logoChurn").style.color = churnRate <= .05 ? "#059669" : "#dc2626";
+      document.getElementById("periodLabel").textContent = monthLabel(currentMonth);
+    }
+
+    function trendChart(state) {
+      const svg = document.getElementById("trendChart");
+      const width = svg.clientWidth || 700;
+      const height = 196;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const margin = { top: 11, right: 12, bottom: 26, left: 44 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const groupByMonthPlan = new Map();
+      const months = state.months;
+      for (const row of state.subscriptions) {
+        if (!months.includes(row.month)) continue;
+        const key = `${row.month}|${row.plan_tier}`;
+        groupByMonthPlan.set(key, (groupByMonthPlan.get(key) || 0) + row.mrr_usd);
+      }
+      const totals = months.map((month) => PLANS.reduce((total, plan) => total + (groupByMonthPlan.get(`${month}|${plan}`) || 0), 0));
+      const max = Math.max(1, ...totals) * 1.16;
+      const priorTotals = months.map((month) => {
+        const previous = monthBefore(month);
+        return state.subscriptions.filter((row) => row.month === previous).reduce((total, row) => total + row.mrr_usd, 0);
+      });
+      const growth = totals.map((total, index) => priorTotals[index] ? (total - priorTotals[index]) / priorTotals[index] : 0);
+      const visibleStep = months.length > 12 ? Math.ceil(months.length / 6) : 1;
+      const slot = plotWidth / Math.max(months.length, 1);
+      const barWidth = Math.max(3, Math.min(20, slot * .56));
+      let parts = "";
+      for (let tick = 0; tick <= 4; tick++) {
+        const y = margin.top + plotHeight * tick / 4;
+        const value = max * (1 - tick / 4);
+        parts += `<line class="grid-line" x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}"/>`;
+        parts += `<text class="axis-label" x="${margin.left - 7}" y="${y + 3}" text-anchor="end">${value >= 1000 ? `$${Math.round(value / 1000)}k` : money(value)}</text>`;
+      }
+      const points = [];
+      months.forEach((month, index) => {
+        const xCenter = margin.left + slot * (index + .5);
+        let stackY = margin.top + plotHeight;
+        for (const plan of PLANS) {
+          const value = groupByMonthPlan.get(`${month}|${plan}`) || 0;
+          const barHeight = (value / max) * plotHeight;
+          stackY -= barHeight;
+          if (barHeight > 0) {
+            parts += `<rect x="${xCenter - barWidth / 2}" y="${stackY}" width="${barWidth}" height="${barHeight}" rx="1.5" fill="${COLORS[plan]}"><title>${esc(monthLabel(month))} · ${esc(plan)}: ${money(value)}</title></rect>`;
+          }
+        }
+        if (index % visibleStep === 0 || index === months.length - 1) {
+          parts += `<text class="axis-label" x="${xCenter}" y="${height - 8}" text-anchor="middle">${esc(monthLabel(month))}</text>`;
+        }
+        const clampedGrowth = Math.max(-.1, Math.min(.3, growth[index]));
+        const y = margin.top + (1 - (clampedGrowth + .1) / .4) * plotHeight;
+        points.push(`${xCenter},${y}`);
+        if (months.length <= 18) parts += `<circle class="trend-dot" cx="${xCenter}" cy="${y}" r="2.6"><title>${esc(monthLabel(month))} growth: ${percent(growth[index])}</title></circle>`;
+      });
+      if (points.length) parts += `<polyline class="trend-line" points="${points.join(" ")}"/>`;
+      parts += `<line class="axis-line" x1="${margin.left}" y1="${margin.top + plotHeight}" x2="${width - margin.right}" y2="${margin.top + plotHeight}"/>`;
+      if (!months.length) parts += `<text class="empty-note" x="${width / 2}" y="${height / 2}" text-anchor="middle">No revenue in the selected year</text>`;
+      svg.innerHTML = parts;
+    }
+
+    function regionChart(state) {
+      const svg = document.getElementById("regionChart");
+      const width = svg.clientWidth || 470;
+      const height = 202;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const selectedMonth = state.currentMonth;
+      const priorMonth = monthBefore(selectedMonth);
+      const current = state.subscriptions.filter((row) => row.month === selectedMonth);
+      const prior = state.subscriptions.filter((row) => row.month === priorMonth);
+      const regionData = REGIONS.map((region) => {
+        const selectedCustomers = new Set(
+          [...state.customerById.values()].filter((customer) => customer.region === region).map((customer) => customer.customer_id)
+        );
+        const now = current.filter((row) => selectedCustomers.has(row.customer_id));
+        const before = prior.filter((row) => selectedCustomers.has(row.customer_id));
+        const revenue = sum(now);
+        const priorRevenue = sum(before);
+        const priorByCustomer = new Map(before.map((row) => [row.customer_id, row.mrr_usd]));
+        const nowByCustomer = new Map(now.map((row) => [row.customer_id, row.mrr_usd]));
+        let existingRevenue = 0;
+        for (const [id, value] of priorByCustomer) if (value > 0) existingRevenue += nowByCustomer.get(id) || 0;
+        const churn = new Set(now.filter((row) => row.status === "Churned").map((row) => row.customer_id)).size;
+        return {
+          region, revenue, customers: activeCustomers(now),
+          ndr: priorRevenue ? existingRevenue / priorRevenue : 1,
+          churn: activeCustomers(before) ? churn / activeCustomers(before) : 0
+        };
+      }).filter((item) => state.region === "All" || item.region === state.region);
+      const maxRevenue = Math.max(1, ...regionData.map((item) => item.revenue));
+      const x0 = Math.min(112, width * .27);
+      const right = 76;
+      const plotWidth = width - x0 - right;
+      const rowHeight = 42;
+      const top = 14;
+      let parts = "";
+      for (let tick = 0; tick <= 2; tick++) {
+        const x = x0 + plotWidth * tick / 2;
+        parts += `<line class="grid-line" x1="${x}" y1="${top - 4}" x2="${x}" y2="${height - 18}"/>`;
+        parts += `<text class="axis-label" x="${x}" y="${height - 5}" text-anchor="middle">${money(maxRevenue * tick / 2)}</text>`;
+      }
+      regionData.forEach((item, index) => {
+        const y = top + index * rowHeight;
+        const barWidth = plotWidth * item.revenue / maxRevenue;
+        parts += `<text class="bar-label" x="${x0 - 8}" y="${y + 10}" text-anchor="end">${esc(item.region)}</text>`;
+        parts += `<rect x="${x0}" y="${y}" width="${plotWidth}" height="15" rx="3" fill="#f1f5f9"/>`;
+        if (barWidth > 0) parts += `<rect x="${x0}" y="${y}" width="${barWidth}" height="15" rx="3" fill="#3b82f6"><title>${esc(item.region)}: ${money(item.revenue)}</title></rect>`;
+        parts += `<text class="value-label" x="${Math.min(x0 + barWidth + 5, width - right + 5)}" y="${y + 11}">${money(item.revenue)}</text>`;
+        parts += `<text class="axis-label" x="${x0}" y="${y + 29}">${integer(item.customers)} active · NDR ${percent(item.ndr)} · churn ${percent(item.churn)}</text>`;
+      });
+      if (!regionData.length) parts = `<text class="empty-note" x="${width / 2}" y="${height / 2}" text-anchor="middle">No regions match these filters</text>`;
+      svg.innerHTML = parts;
+      document.getElementById("regionMeta").textContent = monthLabel(selectedMonth);
+    }
+
+    function retentionColor(value) {
+      const stops = [
+        { value: .4, rgb: [239, 68, 68] },
+        { value: .7, rgb: [250, 204, 21] },
+        { value: 1, rgb: [16, 185, 129] }
+      ];
+      const bounded = Math.max(0, Math.min(1, value));
+      const lower = bounded <= .4 ? stops[0] : bounded <= .7 ? stops[0] : stops[1];
+      const upper = bounded <= .4 ? stops[0] : bounded <= .7 ? stops[1] : stops[2];
+      const ratio = lower === upper ? 0 : (bounded - lower.value) / (upper.value - lower.value);
+      const rgb = lower.rgb.map((channel, index) => Math.round(channel + (upper.rgb[index] - channel) * ratio));
+      return `rgb(${rgb.join(",")})`;
+    }
+
+    function renderMatrix(state) {
+      const customerById = state.customerById;
+      const customerIds = new Set(state.subscriptions.map((row) => row.customer_id));
+      const cohortMembers = new Map();
+      for (const customerId of customerIds) {
+        const customer = customerById.get(customerId);
+        const cohort = customer.signup_date.slice(0, 7);
+        if (!cohortMembers.has(cohort)) cohortMembers.set(cohort, []);
+        cohortMembers.get(cohort).push(customerId);
+      }
+      const recordsByCustomerMonth = new Map();
+      for (const row of state.subscriptions) recordsByCustomerMonth.set(`${row.customer_id}|${row.month}`, row);
+      const cohorts = [...cohortMembers.keys()].sort().reverse();
+      let html = `<table class="matrix"><thead><tr><th scope="col">Cohort</th>${Array.from({ length: 13 }, (_, index) => `<th scope="col">M${index}</th>`).join("")}</tr></thead><tbody>`;
+      let rowsAdded = 0;
+      for (const cohort of cohorts) {
+        const cohortCustomerIds = cohortMembers.get(cohort);
+        const initialMembers = cohortCustomerIds.filter((id) => {
+          const record = recordsByCustomerMonth.get(`${id}|${cohort}`);
+          return record && record.mrr_usd > 0;
+        });
+        if (!initialMembers.length) continue;
+        rowsAdded++;
+        html += `<tr><td>${esc(cohort)}</td>`;
+        for (let monthIndex = 0; monthIndex <= 12; monthIndex++) {
+          const [year, month] = cohort.split("-").map(Number);
+          const activityMonth = new Date(Date.UTC(year, month - 1 + monthIndex, 1)).toISOString().slice(0, 7);
+          const filteredByYear = state.year === "All" || activityMonth.startsWith(`${state.year}-`);
+          if (!filteredByYear || !state.months.includes(activityMonth)) {
+            html += `<td class="na" title="No activity period in the selected year">—</td>`;
+            continue;
+          }
+          const active = initialMembers.filter((id) => {
+            const record = recordsByCustomerMonth.get(`${id}|${activityMonth}`);
+            return record && record.mrr_usd > 0;
+          }).length;
+          const rate = active / initialMembers.length;
+          const bg = retentionColor(rate);
+          const fg = rate < .56 ? "#fff" : "#064e3b";
+          html += `<td style="background:${bg};color:${fg}" title="${esc(cohort)} · Month ${monthIndex}: ${active} of ${initialMembers.length} accounts (${percent(rate)})">${percent(rate)}</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table>";
+      if (!rowsAdded) html = `<div class="matrix-empty">No signup cohorts match these filters.</div>`;
+      document.getElementById("matrixWrap").innerHTML = html;
+    }
+
+    function renderMovements(state) {
+      const month = state.currentMonth;
+      const previousMonth = monthBefore(month);
+      const previous = new Map(
+        state.subscriptions.filter((row) => row.month === previousMonth).map((row) => [row.customer_id, row.mrr_usd])
+      );
+      const rows = state.subscriptions
+        .filter((row) => row.month === month && ["Churned", "Upgraded"].includes(row.status))
+        .sort((a, b) => a.status.localeCompare(b.status) || b.mrr_usd - a.mrr_usd)
+        .slice(0, 120);
+      document.getElementById("movementMonth").textContent = monthLabel(month);
+      document.getElementById("movementCount").textContent = `${rows.length} shown`;
+      let html = `<table class="movement"><thead><tr><th>Account</th><th>Region</th><th>Plan</th><th>Prior MRR</th><th>Status</th></tr></thead><tbody>`;
+      for (const row of rows) {
+        const customer = state.customerById.get(row.customer_id);
+        html += `<tr><td title="${esc(customer.account_name)}">${esc(customer.account_name)}</td><td>${esc(customer.region)}</td><td>${esc(row.plan_tier)}</td><td class="amount">${money(previous.get(row.customer_id) || 0)}</td><td><span class="status ${row.status.toLowerCase()}">${esc(row.status)}</span></td></tr>`;
+      }
+      if (!rows.length) html += `<tr><td colspan="5" class="matrix-empty">No churn or upgrade events in this month.</td></tr>`;
+      html += "</tbody></table>";
+      document.getElementById("movementWrap").innerHTML = html;
+    }
+
+    function render() {
+      const state = getState();
+      if (!state.currentMonth) return;
+      renderKpis(state);
+      trendChart(state);
+      regionChart(state);
+      renderMatrix(state);
+      renderMovements(state);
+    }
+
+    async function init() {
+      try {
+        const response = await fetch("data/dashboard_data.json");
+        if (!response.ok) throw new Error(`Could not load dashboard data (${response.status}).`);
+        window.dashboardData = await response.json();
+        if (!window.dashboardData.customers?.length || !window.dashboardData.subscriptions?.length) {
+          throw new Error("Dashboard data is empty. Run python generate_saas_data.py and reload.");
+        }
+        fillFilters(window.dashboardData);
+        resizeDashboard();
+        render();
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(() => trendChart(getState())).observe(document.querySelector(".middle .panel"));
+        }
+      } catch (error) {
+        document.body.innerHTML = `<div class="error">${esc(error.message)}<br>Run <code>python generate_saas_data.py</code>, then serve the repository over HTTP.</div>`;
+      }
+    }
+    init();
+  </script>
+</body>
+</html>

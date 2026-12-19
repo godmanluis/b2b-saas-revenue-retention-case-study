@@ -2,6 +2,7 @@ import os
 import random
 from datetime import date, timedelta
 import csv
+import json
 
 random.seed(42)
 os.makedirs("data", exist_ok=True)
@@ -57,4 +58,32 @@ with open("data/fact_subscriptions.csv", "w", newline="", encoding="utf-8") as f
     writer.writerow(["subscription_id", "customer_id", "billing_month", "plan_tier", "mrr_usd", "status"])
     writer.writerows(subscriptions)
 
-print(f"Generated {len(customers)} accounts and {len(subscriptions)} monthly billing records in /data.")
+dashboard_data = {
+    "customers": [
+        {
+            "customer_id": customer[0],
+            "account_name": customer[1],
+            "region": customer[2],
+            "signup_date": customer[3],
+        }
+        for customer in customers
+    ],
+    "subscriptions": [
+        {
+            "subscription_id": subscription[0],
+            "customer_id": subscription[1],
+            "billing_month": subscription[2],
+            "plan_tier": subscription[3],
+            "mrr_usd": subscription[4],
+            "status": subscription[5],
+        }
+        for subscription in subscriptions
+    ],
+}
+with open("data/dashboard_data.json", "w", encoding="utf-8") as f:
+    json.dump(dashboard_data, f, separators=(",", ":"))
+
+print(
+    f"Generated {len(customers)} accounts and {len(subscriptions)} monthly "
+    "billing records in /data."
+)
