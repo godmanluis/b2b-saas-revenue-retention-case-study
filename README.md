@@ -22,6 +22,13 @@ Executive leadership needed visibility into whether revenue growth was driven by
 
 ## 📊 Power BI Executive Dashboard Setup
 
+<div align="center">
+  <a href="assets/dashboard-preview.png">
+    <img src="assets/dashboard-preview.png" alt="B2B SaaS Revenue & Net Dollar Retention Power BI Dashboard" width="100%">
+  </a>
+  <p><em>Executive Power BI Dashboard: MRR Growth, Regional Unit Economics, and Cohort Retention Heatmap</em></p>
+</div>
+
 This repository includes both the **semantic layer (`powerbi/dax_measures.dax`)** and a **custom JSON theme (`powerbi/saas-executive-theme.json`)** so you can recreate the `16:9` (`1280 × 720 px`) executive dashboard in Power BI Desktop in minutes.
 
 ### 1. Apply the Custom Executive Theme
